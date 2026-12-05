@@ -1,0 +1,182 @@
+
+We trust you have received the usual lecture from the local System
+Administrator. It usually boils down to these three things:
+
+    #1) Respect the privacy of others.
+    #2) Think before you type.
+    #3) With great power comes great responsibility.
+
+
+$ date -u
+Sat Dec  5 02:41:41 UTC 2026
+
+$ cat /etc/fedora-release
+Fedora release 34 (Thirty Four)
+
+$ uname -r
+5.11.12-300.fc34.x86_64
+
+$ id
+uid=0(root) gid=0(root) groups=0(root) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+
+$ systemd-detect-virt
+qemu
+
+$ gcc --version
+gcc (GCC) 11.0.1 20210324 (Red Hat 11.0.1-0)
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+
+$ make clean
+rm -rf build
+make -C Scanner clean
+make[1]: Entering directory '/home/cs452/hw5-scanner/Scanner'
+rm -f *.o *.ko *.mod *.mod.c .*.cmd Module.symvers modules.order
+rm -rf .tmp_versions
+make[1]: Leaving directory '/home/cs452/hw5-scanner/Scanner'
+
+$ make
+mkdir -p build
+gcc -D_GNU_SOURCE -IScanner -std=c11 -O2 -g -Wall -Wextra -Werror TryScanner.c -o build/TryScanner
+gcc -D_GNU_SOURCE -IScanner -std=c11 -O2 -g -Wall -Wextra -Werror tests/scanner_test.c Scanner/scanner_core.c -pthread -o build/scanner_test
+
+$ make test
+build/scanner_test
+PASS: binary bytes, empty fields, all separators, chunk boundaries, large input
+PASS: defaults, independent opens, replacement writes, ioctl state, zero-length I/O
+PASS: 1,000 randomized inputs compared with full-input token reference
+PASS: four concurrent independent scanners, 200 replacements each
+User-space core scanner tests passed (1086 cases).
+
+$ make modules
+make -C Scanner modules
+make[1]: Entering directory '/home/cs452/hw5-scanner/Scanner'
+make -C "/lib/modules/5.11.12-300.fc34.x86_64/build" M="/home/cs452/hw5-scanner/Scanner" modules
+make[2]: Entering directory '/usr/src/kernels/5.11.12-300.fc34.x86_64'
+  CC [M]  /home/cs452/hw5-scanner/Scanner/scanner_driver.o
+  CC [M]  /home/cs452/hw5-scanner/Scanner/scanner_core.o
+  LD [M]  /home/cs452/hw5-scanner/Scanner/Scanner.o
+  MODPOST /home/cs452/hw5-scanner/Scanner/Module.symvers
+  CC [M]  /home/cs452/hw5-scanner/Scanner/Scanner.mod.o
+  LD [M]  /home/cs452/hw5-scanner/Scanner/Scanner.ko
+  BTF [M] /home/cs452/hw5-scanner/Scanner/Scanner.ko
+Skipping BTF generation for /home/cs452/hw5-scanner/Scanner/Scanner.ko due to unavailability of vmlinux
+make[2]: Leaving directory '/usr/src/kernels/5.11.12-300.fc34.x86_64'
+make[1]: Leaving directory '/home/cs452/hw5-scanner/Scanner'
+
+$ make install
+make -C Scanner install
+make[1]: Entering directory '/home/cs452/hw5-scanner/Scanner'
+make -C "/lib/modules/5.11.12-300.fc34.x86_64/build" M="/home/cs452/hw5-scanner/Scanner" modules
+make[2]: Entering directory '/usr/src/kernels/5.11.12-300.fc34.x86_64'
+make[2]: Leaving directory '/usr/src/kernels/5.11.12-300.fc34.x86_64'
+../scripts/module-control.sh install
+make[1]: Leaving directory '/home/cs452/hw5-scanner/Scanner'
+
+$ make test-device
+build/scanner_test --device /dev/Scanner
+PASS: binary bytes, empty fields, all separators, chunk boundaries, large input
+PASS: defaults, independent opens, replacement writes, ioctl state, zero-length I/O
+PASS: 1,000 randomized inputs compared with full-input token reference
+PASS: four concurrent independent scanners, 200 replacements each
+PASS: partial user-copy faults, state rollback, dup cursor, nonseekable device
+Kernel-device scanner tests passed (1087 cases).
+
+$ printf "alpha:beta::gamma\n" | build/TryScanner
+alpha
+beta
+
+gamma
+
+$ make uninstall
+make -C Scanner uninstall
+make[1]: Entering directory '/home/cs452/hw5-scanner/Scanner'
+../scripts/module-control.sh uninstall
+make[1]: Leaving directory '/home/cs452/hw5-scanner/Scanner'
+
+$ make install
+make -C Scanner install
+make[1]: Entering directory '/home/cs452/hw5-scanner/Scanner'
+make -C "/lib/modules/5.11.12-300.fc34.x86_64/build" M="/home/cs452/hw5-scanner/Scanner" modules
+make[2]: Entering directory '/usr/src/kernels/5.11.12-300.fc34.x86_64'
+make[2]: Leaving directory '/usr/src/kernels/5.11.12-300.fc34.x86_64'
+../scripts/module-control.sh install
+make[1]: Leaving directory '/home/cs452/hw5-scanner/Scanner'
+
+$ build/scanner_test --device /dev/Scanner
+PASS: binary bytes, empty fields, all separators, chunk boundaries, large input
+PASS: defaults, independent opens, replacement writes, ioctl state, zero-length I/O
+PASS: 1,000 randomized inputs compared with full-input token reference
+PASS: four concurrent independent scanners, 200 replacements each
+PASS: partial user-copy faults, state rollback, dup cursor, nonseekable device
+Kernel-device scanner tests passed (1087 cases).
+
+$ make uninstall
+make -C Scanner uninstall
+make[1]: Entering directory '/home/cs452/hw5-scanner/Scanner'
+../scripts/module-control.sh uninstall
+make[1]: Leaving directory '/home/cs452/hw5-scanner/Scanner'
+
+$ make install
+make -C Scanner install
+make[1]: Entering directory '/home/cs452/hw5-scanner/Scanner'
+make -C "/lib/modules/5.11.12-300.fc34.x86_64/build" M="/home/cs452/hw5-scanner/Scanner" modules
+make[2]: Entering directory '/usr/src/kernels/5.11.12-300.fc34.x86_64'
+make[2]: Leaving directory '/usr/src/kernels/5.11.12-300.fc34.x86_64'
+../scripts/module-control.sh install
+make[1]: Leaving directory '/home/cs452/hw5-scanner/Scanner'
+
+$ build/scanner_test --device /dev/Scanner
+PASS: binary bytes, empty fields, all separators, chunk boundaries, large input
+PASS: defaults, independent opens, replacement writes, ioctl state, zero-length I/O
+PASS: 1,000 randomized inputs compared with full-input token reference
+PASS: four concurrent independent scanners, 200 replacements each
+PASS: partial user-copy faults, state rollback, dup cursor, nonseekable device
+Kernel-device scanner tests passed (1087 cases).
+
+$ make uninstall
+make -C Scanner uninstall
+make[1]: Entering directory '/home/cs452/hw5-scanner/Scanner'
+../scripts/module-control.sh uninstall
+make[1]: Leaving directory '/home/cs452/hw5-scanner/Scanner'
+
+$ make install
+make -C Scanner install
+make[1]: Entering directory '/home/cs452/hw5-scanner/Scanner'
+make -C "/lib/modules/5.11.12-300.fc34.x86_64/build" M="/home/cs452/hw5-scanner/Scanner" modules
+make[2]: Entering directory '/usr/src/kernels/5.11.12-300.fc34.x86_64'
+make[2]: Leaving directory '/usr/src/kernels/5.11.12-300.fc34.x86_64'
+../scripts/module-control.sh install
+make[1]: Leaving directory '/home/cs452/hw5-scanner/Scanner'
+
+$ build/scanner_test --device /dev/Scanner
+PASS: binary bytes, empty fields, all separators, chunk boundaries, large input
+PASS: defaults, independent opens, replacement writes, ioctl state, zero-length I/O
+PASS: 1,000 randomized inputs compared with full-input token reference
+PASS: four concurrent independent scanners, 200 replacements each
+PASS: partial user-copy faults, state rollback, dup cursor, nonseekable device
+Kernel-device scanner tests passed (1087 cases).
+
+$ make uninstall
+make -C Scanner uninstall
+make[1]: Entering directory '/home/cs452/hw5-scanner/Scanner'
+../scripts/module-control.sh uninstall
+make[1]: Leaving directory '/home/cs452/hw5-scanner/Scanner'
+
+$ sudo dmesg | grep Scanner
+[  385.189862] Scanner: loading out-of-tree module taints kernel.
+[  385.193400] Scanner: module verification failed: signature and/or required key missing - tainting kernel
+[  385.210486] Scanner: loaded, major=240 minor=0
+[  389.356017] Scanner: unloaded
+[  431.600632] Scanner: loaded, major=240 minor=0
+[  435.164718] Scanner: unloaded
+[  478.319065] Scanner: loaded, major=240 minor=0
+[  483.285394] Scanner: unloaded
+[  526.431554] Scanner: loaded, major=240 minor=0
+[  530.233303] Scanner: unloaded
+
+$ sudo dmesg | grep -E "BUG:|Oops:|kernel BUG|KASAN:|general protection fault"
+
+VM verification passed: build, core tests, device tests, example, and unload/reload cycles.
